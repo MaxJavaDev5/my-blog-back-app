@@ -91,7 +91,7 @@ spring.datasource.password=
   - `#tag` → фильтрация по тегам (по И);
   - остальные слова → подстрока в названии;
   - ответ: `posts`, `hasPrev`, `hasNext`, `lastPage`.
-- `POST /api/posts/{id}` — получить один пост (полный текст).
+- `GET  /api/posts/{id}` — получить один пост (полный текст).
 - `POST /api/posts` — создать пост.
 - `PUT  /api/posts/{id}` — обновить пост.
 - `DELETE /api/posts/{id}` — удалить пост и его комментарии.

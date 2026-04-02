@@ -34,7 +34,7 @@ public class PostController {
         return postService.getPosts(search, pageNumber, pageSize);
     }
 
-    @PostMapping("/{id}")
+    @GetMapping("/{id}")
     public PostDto getPost(@PathVariable("id") Long id)
     {
 
