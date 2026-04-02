@@ -2,10 +2,13 @@ package ru.yandex.practicum.blog.repository;
 
 import org.springframework.dao.support.DataAccessUtils;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 import ru.yandex.practicum.blog.model.Post;
 
-
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -35,14 +38,21 @@ public class JdbcPostRepository implements PostRepository {
     private Long insert(Post post) {
         String sql = "insert into posts(title, text, likes_count, comments_count, image) " +
                 "values (?, ?, ?, ?, ?)";
-        jdbcTemplate.update(sql,
-                post.getTitle(),
-                post.getText(),
-                post.getLikesCount(),
-                post.getCommentsCount(),
-                post.getImage()
-        );
-        Long id = jdbcTemplate.queryForObject("select max(id) from posts", Long.class);
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, post.getTitle());
+            ps.setString(2, post.getText());
+            ps.setInt(3, post.getLikesCount());
+            ps.setInt(4, post.getCommentsCount());
+            ps.setBytes(5, post.getImage());
+            return ps;
+        }, keyHolder);
+        Number key = keyHolder.getKey();
+        if (key == null) {
+            throw new IllegalStateException("Failed to get id for new post");
+        }
+        Long id = key.longValue();
         saveTags(id, post.getTags());
         return id;
     }

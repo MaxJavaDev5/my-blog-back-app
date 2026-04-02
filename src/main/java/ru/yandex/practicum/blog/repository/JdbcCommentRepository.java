@@ -1,9 +1,13 @@
 package ru.yandex.practicum.blog.repository;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 import ru.yandex.practicum.blog.model.Comment;
 
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,9 +26,18 @@ public class JdbcCommentRepository implements CommentRepository {
         if (comment.getId() == null)
         {
             String sql = "insert into comments(text, post_id) values (?, ?)";
-            jdbcTemplate.update(sql, comment.getText(), comment.getPostId());
-            Long id = jdbcTemplate.queryForObject("select max(id) from comments", Long.class);
-            comment.setId(id);
+            KeyHolder keyHolder = new GeneratedKeyHolder();
+            jdbcTemplate.update(connection -> {
+                PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+                ps.setString(1, comment.getText());
+                ps.setLong(2, comment.getPostId());
+                return ps;
+            }, keyHolder);
+            Number key = keyHolder.getKey();
+            if (key == null) {
+                throw new IllegalStateException("Failed to get id for new comment");
+            }
+            comment.setId(key.longValue());
         } else {
             String sql = "update comments set text = ? where id = ?";
             jdbcTemplate.update(sql, comment.getText(), comment.getId());
