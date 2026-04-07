@@ -1,2 +1,15 @@
-# Project exclude paths
+# Maven build
 /target/
+
+# IntelliJ IDEA
+/.idea/
+*.iml
+out/
+
+# Tomcat service files (if unpacked locally)
+/apache-tomcat-*/
+/logs/
+/temp/
+/work/
+/webapps/
+/conf/Catalina/localhost/
